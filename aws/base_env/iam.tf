@@ -51,6 +51,27 @@ resource "aws_iam_role_policy" "cloudagent_s3" {
   })
 }
 
+resource "aws_iam_role_policy" "cloudagent_heap_storage" {
+  name = "${local.name_prefix}-cloudagent-heap-storage"
+  role = module.cloudagent_irsa_role.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "s3:ListBucket"
+        Resource = aws_s3_bucket.heap.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:GetObject"
+        Resource = "${aws_s3_bucket.heap.arn}/heap/*"
+      }
+    ]
+  })
+}
+
 resource "aws_iam_role_policy" "cloudagent_tfstate" {
   name = "${local.name_prefix}-cloudagent-tfstate"
   role = module.cloudagent_irsa_role.name
@@ -152,7 +173,6 @@ module "aws_lb_controller_irsa_role" {
 # Mountpoint S3 CSI Driver IAM Role
 # ------------------------------------------------------------------------------
 
-# Tenant and CloudAgent roles do not need heap-bucket permissions.
 module "s3_csi_irsa_role" {
   source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
   version = "6.8.1"
