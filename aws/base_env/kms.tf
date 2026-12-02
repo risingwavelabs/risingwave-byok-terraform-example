@@ -10,7 +10,7 @@ data "aws_iam_session_context" "current" {
 
 module "ebs_kms_key" {
   source  = "terraform-aws-modules/kms/aws"
-  version = "4.2.0"
+  version = "4.2.2"
 
   description = "KMS key for EBS encryption in BYOK test environment"
 
